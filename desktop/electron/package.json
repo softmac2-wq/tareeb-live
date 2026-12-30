@@ -1,0 +1,33 @@
+{
+  "name": "tareeb-live-desktop",
+  "version": "1.0.0",
+  "description": "تعريب لايف — تطبيق تعريب مباشر للفيديو والشاشة والألعاب والمقالات (متصل وبدون إنترنت)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win",
+    "build:mac": "electron-builder --mac",
+    "build:linux": "electron-builder --linux"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.tareeblive.desktop",
+    "productName": "Tareeb Live",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": ["nsis", "portable"]
+    },
+    "mac": {
+      "target": ["dmg"]
+    },
+    "linux": {
+      "target": ["AppImage", "deb"]
+    }
+  }
+}

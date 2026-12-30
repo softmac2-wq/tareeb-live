@@ -1,0 +1,30 @@
+name: tareeb_live
+description: "تعريب لايف — تطبيق تعريب فوري شامل للفيديو والشاشة والألعاب والمقالات (متصل وبدون إنترنت)"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  material_ui: ^1.1.0
+  cupertino_icons: ^1.0.8
+  http: ^1.2.2
+  shared_preferences: ^2.3.3
+  google_mlkit_translation: ^0.13.0
+  google_mlkit_text_recognition: ^0.15.0
+  speech_to_text: ^7.0.0
+  image_picker: ^1.1.2
+  webview_flutter: ^4.10.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

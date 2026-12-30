@@ -1,0 +1,48 @@
+.tareeb-injected {
+  margin: 6px 0 14px;
+  padding: 10px 14px;
+  background: rgba(11, 16, 32, 0.92);
+  color: #f8fafc;
+  border-right: 4px solid #38bdf8;
+  border-radius: 8px;
+  font-family: "Tajawal", "Cairo", "Segoe UI", sans-serif;
+  font-size: 1.02em;
+  line-height: 1.7;
+  direction: rtl;
+  text-align: right;
+}
+
+#tareeb-selection-popup {
+  position: absolute;
+  z-index: 2147483647;
+  max-width: 360px;
+  padding: 10px 14px;
+  background: #0b1020;
+  color: #ffffff;
+  border: 1px solid #38bdf8;
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  font-family: "Tajawal", "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+#tareeb-video-bar {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483647;
+  max-width: 80vw;
+  padding: 12px 24px;
+  background: rgba(7, 11, 20, 0.88);
+  color: #ffffff;
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  border-radius: 14px;
+  font-family: "Tajawal", "Cairo", "Segoe UI", sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}

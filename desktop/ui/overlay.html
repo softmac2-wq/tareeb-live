@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تعريب لايف — الشريط العائم</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      font-family: "Tajawal", "Cairo", "Noto Sans Arabic", "Segoe UI", sans-serif;
+      user-select: none;
+    }
+    .overlay-bar {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 12px 24px;
+      background: rgba(11, 16, 32, 0.86);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 16px;
+      text-align: center;
+      -webkit-app-region: drag;
+    }
+    .arabic-line {
+      color: #ffffff;
+      font-size: 26px;
+      font-weight: 800;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+      line-height: 1.45;
+    }
+    .orig-line {
+      color: #cbd5e1;
+      font-size: 13px;
+      margin-top: 4px;
+      direction: ltr;
+      opacity: 0.85;
+    }
+    .meta {
+      position: fixed;
+      top: 6px;
+      left: 12px;
+      font-size: 11px;
+      color: #38bdf8;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay-bar" id="overlayBar">
+    <div class="meta" id="metaInfo">تعريب لايف • متصل</div>
+    <div class="arabic-line" id="arLine">تعريب لايف جاهز — الترجمة الفورية ستظهر هنا</div>
+    <div class="orig-line" id="origLine">Ta'reeb Live Floating Subtitle Overlay</div>
+  </div>
+  <script>
+    const proto = location.protocol === "https:" ? "wss:" : "ws:";
+    const wsUrl = `${proto}//${location.host}/ws/overlay`;
+    let showOriginal = true;
+
+    function connect() {
+      const ws = new WebSocket(wsUrl);
+      ws.onmessage = (ev) => {
+        const msg = JSON.parse(ev.data);
+        if (msg.type === "subtitle") {
+          document.getElementById("arLine").textContent = msg.arabic_text || "";
+          const origEl = document.getElementById("origLine");
+          origEl.textContent = msg.original_text || "";
+          origEl.style.display = showOriginal && msg.original_text ? "block" : "none";
+          const modeLabel = msg.is_offline ? "بدون إنترنت" : "متصل";
+          document.getElementById("metaInfo").textContent = `${modeLabel} • ${msg.engine || ""}`;
+        } else if (msg.type === "config" && msg.overlay) {
+          const ov = msg.overlay;
+          if (ov.font_size) document.getElementById("arLine").style.fontSize = `${ov.font_size}px`;
+          if (typeof ov.opacity === "number") {
+            document.getElementById("overlayBar").style.background = `rgba(11, 16, 32, ${ov.opacity})`;
+          }
+          if (typeof ov.show_original === "boolean") {
+            showOriginal = ov.show_original;
+            document.getElementById("origLine").style.display = showOriginal ? "block" : "none";
+          }
+        }
+      };
+      ws.onclose = () => setTimeout(connect, 1500);
+    }
+    connect();
+  </script>
+</body>
+</html>

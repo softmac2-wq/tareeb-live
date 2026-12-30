@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تعريب لايف — Ta'reeb Live | التعريب الفوري الشامل</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">ع</div>
+        <div>
+          <h1>تعريب لايف <span class="badge-ver">v1.0</span></h1>
+          <p class="subtitle">تعريب مباشر للفيديو بدون نص • الشاشة والألعاب • المقالات • متصل وبدون إنترنت</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <!-- Connection Mode Switcher -->
+        <div class="mode-switcher" id="modeSwitcher" role="group" aria-label="وضع الاتصال">
+          <button class="mode-btn active" data-mode="auto" title="تلقائي: متصل بالإنترنت مع تحول فوري لوضع عدم الاتصال">
+            <span class="dot dot-auto"></span> تلقائي ذكي
+          </button>
+          <button class="mode-btn" data-mode="online" title="وضع الاتصال بالإنترنت (دقة سحابية عالية)">
+            <span class="dot dot-online"></span> متصل
+          </button>
+          <button class="mode-btn" data-mode="offline" title="وضع بدون إنترنت 100% محلي على جهازك">
+            <span class="dot dot-offline"></span> بدون إنترنت
+          </button>
+        </div>
+
+        <button id="openOverlayBtn" class="btn btn-accent">
+          <span>🪟</span> الشريط العائم
+        </button>
+      </div>
+    </header>
+
+    <!-- Status Strip -->
+    <div class="status-bar" id="statusBar">
+      <span class="pill" id="stNetwork">⏳ جارٍ فحص الاتصال...</span>
+      <span class="pill" id="stOcr">📷 OCR: ...</span>
+      <span class="pill" id="stAudio">🎙️ Whisper / FFmpeg: ...</span>
+      <span class="pill" id="stOffline">📦 نماذج أوفلاين: ...</span>
+      <span class="pill" id="stOverlays">🪟 شرائط عائمة: 0</span>
+    </div>
+
+    <!-- Main Layout -->
+    <div class="workspace">
+      <nav class="sidebar" id="sidebarNav">
+        <button class="nav-item active" data-tab="video">
+          <span class="nav-icon">🎬</span>
+          <span>الفيديو والصوت المباشر</span>
+        </button>
+        <button class="nav-item" data-tab="screen">
+          <span class="nav-icon">🎮</span>
+          <span>الشاشة والألعاب (OCR)</span>
+        </button>
+        <button class="nav-item" data-tab="article">
+          <span class="nav-icon">🌐</span>
+          <span>المقالات والويب</span>
+        </button>
+        <button class="nav-item" data-tab="text">
+          <span class="nav-icon">📝</span>
+          <span>تعريب النصوص</span>
+        </button>
+        <button class="nav-item" data-tab="models">
+          <span class="nav-icon">📦</span>
+          <span>النماذج بدون إنترنت</span>
+        </button>
+        <button class="nav-item" data-tab="settings">
+          <span class="nav-icon">⚙️</span>
+          <span>السجل والإعدادات</span>
+        </button>
+      </nav>
+
+      <main class="content">
+        <!-- TAB 1: LIVE VIDEO & AUDIO -->
+        <section class="tab-panel active" id="tab-video">
+          <div class="panel-header">
+            <div>
+              <h2>تعريب أي فيديو أو صوت مباشرة — حتى بدون أي نص</h2>
+              <p>يستمع لصوت الفيديو (ميكروفون أو صوت تبويب/نظام أو ملف فيديو) ويحوّل الكلام إلى ترجمة عربية فورية متزامنة.</p>
+            </div>
+            <div class="inline-actions">
+              <button id="startLiveMicBtn" class="btn btn-primary">🎙️ تعريب مباشر (ميكروفون)</button>
+              <button id="startLiveTabAudioBtn" class="btn btn-accent">🔊 تعريب صوت فيديو/تبويب مباشر</button>
+              <button id="stopLiveAudioBtn" class="btn btn-danger hidden">⏹️ إيقاف البث المباشر</button>
+            </div>
+          </div>
+
+          <!-- Live subtitle preview box -->
+          <div class="live-caption-stage" id="liveAudioStage">
+            <div class="stage-badge" id="liveAudioBadge">جاهز للاستماع المباشر</div>
+            <div class="caption-ar" id="liveAudioArabic">اضغط «تعريب صوت فيديو/تبويب مباشر» أو ارفع أي فيديو لتعريبه فوراً</div>
+            <div class="caption-orig" id="liveAudioOriginal">Live Arabic speech-to-subtitle engine (Online & Offline Whisper)</div>
+          </div>
+
+          <!-- Video File Player + Auto Arabic Subtitles -->
+          <div class="card">
+            <div class="card-header">
+              <h3>🎞️ تعريب ملف فيديو أو صوت بالكامل (بدون الحاجة لملف ترجمة)</h3>
+              <div class="inline-actions">
+                <label class="checkbox-inline">
+                  <input type="checkbox" id="videoBilingualCheck" checked />
+                  <span>ترجمة مزدوجة (عربي + أصلي)</span>
+                </label>
+                <button id="downloadSrtBtn" class="btn btn-secondary" disabled>⬇️ تحميل SRT</button>
+                <button id="downloadVttBtn" class="btn btn-secondary" disabled>⬇️ تحميل VTT</button>
+              </div>
+            </div>
+
+            <div class="upload-row">
+              <input type="file" id="videoFileInput" accept="video/*,audio/*" />
+              <button id="processVideoBtn" class="btn btn-primary">⚡ استخراج الصوت وتعريب الفيديو</button>
+              <span id="videoStatusText" class="muted"></span>
+            </div>
+
+            <div class="video-workspace">
+              <div class="video-player-box">
+                <video id="videoPlayer" controls playsinline></video>
+                <div class="video-ar-overlay hidden" id="videoArOverlay"></div>
+              </div>
+              <div class="cues-list" id="videoCuesList">
+                <div class="empty-state">ستظهر سطور الترجمة العربية المتزامنة هنا بعد تحليل الفيديو...</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: SCREEN & GAME OCR -->
+        <section class="tab-panel" id="tab-screen">
+          <div class="panel-header">
+            <div>
+              <h2>تعريب الشاشة والألعاب والتطبيقات فورياً (Screen OCR)</h2>
+              <p>حدّد أي نافذة لعبة أو متصفح أو فيديو على الشاشة، وسيقوم المحرك بقراءة النص تلقائياً عند تغيّره وعرضه بالعربية.</p>
+            </div>
+            <div class="inline-actions">
+              <button id="startScreenCaptureBtn" class="btn btn-primary">🖥️ بدء التقاط الشاشة/اللعبة مباشرة</button>
+              <button id="stopScreenCaptureBtn" class="btn btn-danger hidden">⏹️ إيقاف التقاط الشاشة</button>
+              <button id="desktopSnapBtn" class="btn btn-secondary">📸 التقاط فوري من سطح المكتب</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>📺 معاينة الشاشة وتحديد منطقة اللعب/الترجمة</h3>
+                <label class="checkbox-inline">
+                  <input type="checkbox" id="gameModeCheck" checked />
+                  <span>وضع الألعاب (تباين عالي + قاموس ألعاب)</span>
+                </label>
+              </div>
+              <div class="screen-preview-wrap" id="screenPreviewWrap">
+                <video id="screenVideo" autoplay playsinline muted></video>
+                <canvas id="screenCanvas" class="hidden"></canvas>
+                <div class="region-hint" id="regionHint">يمكنك أيضاً رفع صورة أو لصق لقطة شاشة (Ctrl+V) بالأسفل للتعريب الفوري</div>
+              </div>
+              <div class="upload-row" style="margin-top: 12px;">
+                <input type="file" id="ocrImageInput" accept="image/*" />
+                <button id="ocrUploadBtn" class="btn btn-accent">🔍 تعريب الصورة الآن</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>✨ الترجمة العربية المباشرة للشاشة</h3>
+                <span id="ocrEngineBadge" class="pill">—</span>
+              </div>
+              <div class="ocr-output-ar" id="ocrArabicOutput">ستظهر ترجمة الشاشة أو اللعبة هنا وتُرسل تلقائياً إلى الشريط العائم...</div>
+              <h4 class="subhead">النص الأصلي المستخرج (OCR)</h4>
+              <div class="ocr-output-orig" id="ocrOriginalOutput" dir="ltr">—</div>
+              <div class="ocr-blocks" id="ocrBlocksList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: WEB & ARTICLES -->
+        <section class="tab-panel" id="tab-article">
+          <div class="panel-header">
+            <div>
+              <h2>تعريب المقالات وصفحات الإنترنت (قارئ عربي ذكي)</h2>
+              <p>أدخل رابط أي مقال أجنبي لتعريبه بالكامل بتصميم قراءة عربي نظيف، أو فعّل إضافة المتصفح المرفقة لتعريب أي موقع وفيديو أثناء التصفح.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="url-bar">
+              <input type="url" id="articleUrlInput" dir="ltr" placeholder="https://en.wikipedia.org/wiki/Artificial_intelligence" />
+              <button id="translateArticleBtn" class="btn btn-primary">🌐 تعريب المقال</button>
+            </div>
+            <div class="inline-actions" style="margin-top: 10px;">
+              <label class="checkbox-inline">
+                <input type="checkbox" id="articleBilingualCheck" checked />
+                <span>عرض النص الأصلي أسفل كل فقرة</span>
+              </label>
+              <span id="articleStatusText" class="muted"></span>
+            </div>
+
+            <div class="article-reader" id="articleReader">
+              <div class="empty-state">أدخل رابط أي مقال أعلاه أو استخدم «إضافة المتصفح» في مجلد <code>extension/</code> لتعريب المواقع والفيديوهات مباشرة داخل Chrome و Edge.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: INSTANT TEXT TRANSLATOR -->
+        <section class="tab-panel" id="tab-text">
+          <div class="panel-header">
+            <div>
+              <h2>تعريب النصوص الفوري</h2>
+              <p>ترجمة فورية للنصوص والجمل ومصطلحات الألعاب والبرمجة في وضع الاتصال أو بدون إنترنت مع إمكانية الإرسال للشريط العائم.</p>
+            </div>
+            <div class="inline-actions">
+              <select id="sourceLangSelect" class="select-input">
+                <option value="auto">اكتشاف اللغة تلقائياً</option>
+                <option value="en">الإنجليزية (English)</option>
+                <option value="fr">الفرنسية (Français)</option>
+                <option value="es">الإسبانية (Español)</option>
+                <option value="de">الألمانية (Deutsch)</option>
+                <option value="ja">اليابانية (日本語)</option>
+                <option value="zh">الصينية (中文)</option>
+                <option value="ko">الكورية (한국어)</option>
+                <option value="ru">الروسية (Русский)</option>
+                <option value="tr">التركية (Türkçe)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>النص الأصلي</h3>
+                <button id="clearTextBtn" class="btn btn-ghost">مسح</button>
+              </div>
+              <textarea id="sourceTextInput" dir="auto" rows="9" placeholder="اكتب أو الصق أي نص هنا... مثلاً: Press any key to continue. Mission complete!"></textarea>
+              <div class="inline-actions" style="margin-top: 12px;">
+                <button id="translateTextBtn" class="btn btn-primary">⚡ عرّب الآن</button>
+                <button id="translateAndOverlayBtn" class="btn btn-accent">🪟 عرّب واعرض بالشريط العائم</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>الترجمة العربية</h3>
+                <div class="inline-actions">
+                  <span id="textEngineBadge" class="pill">—</span>
+                  <button id="copyArabicBtn" class="btn btn-secondary">📋 نسخ</button>
+                  <button id="speakArabicBtn" class="btn btn-secondary">🔊 نطق</button>
+                </div>
+              </div>
+              <textarea id="targetTextOutput" dir="rtl" rows="9" readonly placeholder="ستظهر الترجمة العربية هنا..."></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: OFFLINE MODELS MANAGER -->
+        <section class="tab-panel" id="tab-models">
+          <div class="panel-header">
+            <div>
+              <h2>إدارة نماذج العمل بدون إنترنت (100% Offline)</h2>
+              <p>قم بتحميل نماذج الترجمة العصبية المحلية (Argos Translate) ونماذج تحويل الصوت لنص (Faster-Whisper) للعمل بدون أي اتصال بالإنترنت.</p>
+            </div>
+            <button id="refreshModelsBtn" class="btn btn-secondary">🔄 تحديث الحالة</button>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>🧠 حزم الترجمة النصية بدون إنترنت (Argos Neural MT)</h3>
+              <div id="argosModelsList" class="models-list"></div>
+            </div>
+            <div class="card">
+              <h3>🎙️ نماذج تعريب صوت الفيديو بدون إنترنت (Faster-Whisper)</h3>
+              <div id="whisperModelsList" class="models-list"></div>
+              <div class="info-box" style="margin-top: 16px;">
+                <strong>✅ محرك OCR المحلي (Tesseract) وقاموس الألعاب المدمج:</strong>
+                <div id="localToolsSummary" class="muted" style="margin-top: 6px;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: HISTORY & SETTINGS -->
+        <section class="tab-panel" id="tab-settings">
+          <div class="panel-header">
+            <div>
+              <h2>السجل وإعدادات الشريط العائم والذكاء الاصطناعي</h2>
+              <p>خصّص مظهر الشريط العائم، فعّل مزودي الذكاء الاصطناعي الاختياريين، واستعرض سجل التعريب.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>🎨 إعدادات الشريط العائم والمزود</h3>
+              <div class="form-grid">
+                <label>
+                  حجم خط الترجمة العائمة (<span id="fontSizeVal">24</span>px)
+                  <input type="range" id="overlayFontSize" min="14" max="48" value="24" />
+                </label>
+                <label>
+                  شفافية الخلفية (<span id="opacityVal">86</span>%)
+                  <input type="range" id="overlayOpacity" min="20" max="100" value="86" />
+                </label>
+                <label class="checkbox-inline">
+                  <input type="checkbox" id="overlayShowOriginal" checked />
+                  <span>إظهار النص الأصلي أسفل الترجمة العربية</span>
+                </label>
+                <label class="checkbox-inline">
+                  <input type="checkbox" id="gamingGlossaryCheck" checked />
+                  <span>تفعيل قاموس مصطلحات الألعاب السريع</span>
+                </label>
+                <label>
+                  مزود الترجمة عند الاتصال بالإنترنت
+                  <select id="onlineProviderSelect" class="select-input">
+                    <option value="google">Google Translate (افتراضي بدون مفتاح)</option>
+                    <option value="mymemory">MyMemory (احتياطي مجاني)</option>
+                    <option value="libretranslate">LibreTranslate</option>
+                    <option value="openai_compatible">ذكاء اصطناعي مخصص (OpenAI / Gemini / Groq / Ollama)</option>
+                  </select>
+                </label>
+                <label>
+                  رابط API مخصص (اختياري لوضع LLM)
+                  <input type="text" id="customApiUrl" dir="ltr" placeholder="https://api.openai.com/v1" />
+                </label>
+                <label>
+                  مفتاح API (اختياري)
+                  <input type="password" id="customApiKey" dir="ltr" placeholder="sk-..." />
+                </label>
+                <label>
+                  اسم النموذج (Model)
+                  <input type="text" id="customModel" dir="ltr" placeholder="gpt-4o-mini" />
+                </label>
+              </div>
+              <button id="saveSettingsBtn" class="btn btn-primary" style="margin-top: 14px;">💾 حفظ الإعدادات</button>
+              <span id="settingsSavedMsg" class="muted" style="margin-right: 10px;"></span>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>🕘 سجل التعريب</h3>
+                <div class="inline-actions">
+                  <button id="refreshHistoryBtn" class="btn btn-secondary">تحديث</button>
+                  <button id="clearHistoryBtn" class="btn btn-danger">مسح السجل</button>
+                </div>
+              </div>
+              <div id="historyList" class="history-list"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
